@@ -1,0 +1,3 @@
+# Only needed for the plotting scripts in the plots/ folders
+numpy
+matplotlib

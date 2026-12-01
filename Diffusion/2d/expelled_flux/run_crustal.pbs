@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N ns2d
+#PBS -q cpu
+#PBS -l select=1:ncpus=8
+#PBS -j oe
+# Crustal-field runs for Q = 0, 0.1, 0.2, 0.3 (4 runs, 2 OpenMP threads each).
+# usage (from this folder):  qsub -v PERIOD=100,UPW=2 run_crustal.pbs      (PERIOD = injection period in yr)
+cd "${PBS_O_WORKDIR:-$PWD}"     # submit from Diffusion/2d/expelled_flux
+WD=$PWD
+B=$WD/bld_$PBS_JOBID
+mkdir -p $B
+COMMON=../../common/src; TOV=../../../TOV_Solver/src; INTERP=../../../Interpolation_Project/src
+SRC="$COMMON/utilities.f90 $INTERP/binary_search.f90 $INTERP/cubic_spline.f90 $COMMON/cooling_curve.f90 $COMMON/bps_conductivity_data.f90 $COMMON/conductivity.f90 $COMMON/density_profile_reader.f90 $INTERP/pchip.f90 $COMMON/t_of_rho.f90 $TOV/constants.f90 $COMMON/crust_model.f90 $COMMON/g_profile_library.f90 $COMMON/tridiagonal_solver.f90 src/psi_flux_omp.f90 src/psi_hall_omp.f90"
+gfortran -O3 -fopenmp -ffree-line-length-none -J $B -o $B/hall $SRC src/ns2d_hall.f90 \
+  || { echo BUILD FAILED; exit 1; }
+TAG=ns2d_p${PERIOD}_u${UPW}_$(date +%F_%H%M)
+OUT=$WD/results/$TAG
+LOG=$WD/logs/$TAG
+mkdir -p $OUT $LOG
+export OMP_NUM_THREADS=2 LOGT_MAX=6.0 INJ_PERIOD=$PERIOD AMP_LOG=0.8
+export DT_SAFETY=1.6 UPW_ORDER=${UPW:-1} OUTDIR=$OUT
+for r in 2 4 6 8; do          # run index = 2*(iQ-1)+iinit : 2,4,6,8 = crustal field, Q=0..0.3
+  RUN_IDX=$r $B/hall > $LOG/run$r.log 2>&1 &
+done
+wait
+echo "all done $TAG"

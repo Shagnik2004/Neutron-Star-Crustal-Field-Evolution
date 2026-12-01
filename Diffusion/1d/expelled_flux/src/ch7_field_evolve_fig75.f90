@@ -1,0 +1,58 @@
+program Ch7FieldEvolveFig75
+
+    use utilities
+    use crust_model
+    use cooling_curve
+    use g_profile_library
+    use field_evolution
+
+    implicit none
+
+    integer, parameter :: N = 2000
+    integer, parameter :: n_output = 400
+    integer, parameter :: n_Q = 5
+    real(dp) :: Q_values(n_Q)
+    real(dp) :: x(N), g0(N)
+    real(dp) :: x_c, x_s, dx
+    real(dp), parameter :: x0 = 0.925_dp, sigma_right = 0.006_dp/2.3548_dp, amplitude = 9.5_dp
+
+    real(dp) :: log_t_out(n_output), ratio_out(n_output)
+    integer :: i, iQ, n_written, unit_out
+
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+                           10.0_dp**4.5_dp, 1.4_dp)
+    call init_cooling_curve("../crust_conductivity/FP_SF_B0.sparse")
+
+    x_c = 0.90_dp
+    x_s = 1.0_dp
+    dx = (x_s - x_c) / real(N-1, dp)
+    do i = 1, N
+        x(i) = x_c + real(i-1,dp)*dx
+    end do
+
+    Q_values = (/ 0.0_dp, 0.1_dp, 0.2_dp, 0.3_dp, 0.4_dp /)
+
+    do iQ = 1, n_Q
+        call g_profile_expelled_ch7(x, g0, N, x0, sigma_right, amplitude)
+
+        call evolve_surface_field(x, g0, N, x_s, Q_values(iQ), TEMP_POSITION_DEPENDENT, &
+                                   -1.0_dp, 9.0_dp, n_output, &
+                                   log_t_out, ratio_out, n_written)
+
+        block
+            character(len=64) :: fname
+            write(fname, '(A,I0,A)') "output/ch7_fig75_Q", iQ, ".dat"
+            open(newunit=unit_out, file=trim(fname), status="replace", action="write")
+            write(unit_out, '(A,F4.1)') "# Q=", Q_values(iQ)
+            write(unit_out, '(A)') "# log10(t/yr)   ratio"
+            do i = 1, n_written
+                write(unit_out, '(F10.4,3X,ES16.8)') log_t_out(i), ratio_out(i)
+            end do
+            close(unit_out)
+        end block
+
+        print '(A,F4.1,A,ES14.6)', " Q=", Q_values(iQ), "  final ratio at t=1e9 yr = ", &
+              ratio_out(n_written)
+    end do
+
+end program Ch7FieldEvolveFig75
