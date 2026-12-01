@@ -11,7 +11,7 @@ program CheckSigmaVsT
     ! (log t ~ 2 to 6), read off from the g_surface_decay.dat run:
     T_test = (/ 3.0e8_dp, 2.0e8_dp, 8.0e7_dp, 2.0e7_dp /)
 
-    call init_crust_model("../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
                            10.0_dp**4.5_dp, 1.4_dp)
 
     do k = 1, 4

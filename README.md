@@ -21,7 +21,7 @@ Diffusion/
 │   └── expelled_flux/        expelled-flux and repeated-injection runs (thesis Chapters 4–5)
 └── 2d/expelled_flux/    2D Ohmic and 2D Hall + Ohmic codes (OpenMP)
 ```
-Every program folder has `src/` (Fortran), a `Makefile`, `plots/` (Python) and, where used, `tools/`. Superseded or scratch programs sit in `src/archive/`.
+The 1D thesis runs are listed in [`Diffusion/1d/expelled_flux/README.md`](Diffusion/1d/expelled_flux/README.md). Every program folder has `src/` (Fortran), a `Makefile`, `plots/` (Python) and, where used, `tools/`. Superseded or scratch programs sit in `src/archive/`.
 
 **New to the code?** [`CODE_MAP.md`](CODE_MAP.md) explains how the pieces connect, what every shared module and program does, and which routines are unused.
 

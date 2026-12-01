@@ -132,6 +132,22 @@ contains
         call spline_eval(u0, at_wt, y2A, n_tab, u, A)
         n_e = Z*rho / (A*m_u)
     end subroutine get_electron_density
+    !--------------------------------------------------------------
+    ! Exposes the Z(rho), A(rho) composition splines that sigma_ns
+    ! already uses internally, for external conductivity models
+    ! (e.g. potekhin_conductivity) that need explicit ion charge/
+    ! mass numbers rather than a black-box sigma value.
+    !--------------------------------------------------------------
+    subroutine get_Z_A_at_rholog(rholog, Z, A)
+        implicit none
+        real(dp), intent(in)  :: rholog
+        real(dp), intent(out) :: Z, A
+        real(dp) :: u
+        call init_conductivity()
+        u = uc*(rholog - 3.0_dp)
+        call spline_eval(u0, at_no, y2Z, n_tab, u, Z)
+        call spline_eval(u0, at_wt, y2A, n_tab, u, A)
+    end subroutine get_Z_A_at_rholog
 
 
     !--------------------------------------------------------------

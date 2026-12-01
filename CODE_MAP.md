@@ -40,6 +40,7 @@ graph TD
     magnetized_conductivity --> conductivity
     magnetized_conductivity --> cubic_spline
     pchip --> binary_search
+    potekhin_conductivity --> conductivity
 ```
 
 The three layers: **numerical toolbox** (`binary_search`, `cubic_spline`, `pchip`, `tridiagonal_solver`) at the bottom; **physics inputs**
@@ -79,29 +80,27 @@ The three layers: **numerical toolbox** (`binary_search`, `cubic_spline`, `pchip
 Supporting modules: `grid` (`build_grid_fixed_dx`), `analytic_solution` (`u_exact`, `sigma_of_t`), `diffusion_solver` (`ftcs_step`, `check_stability`, `total_mass`, `second_moment`), `cn_solver` (`cn_step`).
 
 ### `Diffusion/1d/expelled_flux/src`: the thesis runs
-All of these start with `init_crust_model(...)` and `init_cooling_curve(...)`, use 2000 radial points, and write to `output/`.
+There are 90 programs here and every one has its own `make` target. They all start with `init_crust_model(...)` and `init_cooling_curve(...)`, read the same two data files, and write to `output/`. The folder's own [`README.md`](Diffusion/1d/expelled_flux/README.md) lists every program. In short:
 
-| Program | What it does |
+| Family | What it is |
 |---|---|
-| `ch7_gprofile_analytic` | Writes the analytic J_φ predicted from the Ch. 7 g-profile (`output/predicted_jphi.dat`). |
-| `ch7_gprofile_v2` | The same profile with width 0.025 instead of 0.006, for log g_max = 1, 1.5, 2. |
-| `ch7_gprofile_evolve_baseline` | Evolves the g-profile with `gcn_step` and writes nine snapshots. |
-| `ch7_jphi_evolve_baseline` | Computes J_φ(x) at those nine snapshot times from the files above (no re-evolution). |
-| `ch7_field_evolve_baseline`, `ch7_field_evolve_fig75` | Surface-field evolution `g_s(t)/g_s(0)` via `evolve_surface_field`: one baseline case, and the Fig. 7.5 set over Q. |
-| `ch7_full_injection_10yr`, `ch7_full_injection_100yr` | Repeated injection with a fixed log g_max = 1 for Q = 0 to 0.4, every 10 or 100 yr until 1e4 yr (the program's `injection_fraction` is 1.0, the full amplitude). Same program apart from the period. |
-| `ch7_increased_injection` | The same program with `injection_fraction = 1e-2` per injection, injection point x0 = 0.936484, run to 1e5 yr. |
-| `instability_scan` | Scans log g_max from 1 to 9 out to 1e9 yr, to find where late-time numerical instability appears. |
-| `regression_check` | A single Q = 0.1 run of `evolve_surface_field`, kept as a regression test. |
+| `ch7_gprofile_*`, `ch7_jphi_*`, `ch7_field_evolve_*`, `ch7_fig75_gmax_sweep*` | The Konar Ch. 7 expelled-flux g-profile and its evolution: snapshots, J_φ, surface-field decay over Q and g_max |
+| `ch7_repeated_injection*`, `ch7_flux_conserving_injection*`, `ch7_full_injection_*`, `ch7_increased_injection`, `ch7_freq_*` | Repeated flux injection: different amounts, periods and run lengths |
+| `ch7_sigma_reduced_*`, `ch7_sigma_pasta_*` | The same injection run with conductivity cut by 10 to 10⁶ times, either everywhere or only in the pasta band |
+| `ch7_pasta_anchored_*` | Flux anchored at the pasta layer (N = 1000, width 0.00517) |
+| `pasta_1d_*` | 1D counterparts of the 2D pasta runs, with frequent injection (every 1 yr, or weekly in `pasta_1d_injweek`) |
+| `crust_*_inject` | Command-line drivers: period, pasta conductivity divisor and injection length are arguments |
+| `ns1d_*` | Parameter-sweep drivers with five nested loops (Q, injection on/off, period, amplitude, initial field); the variants differ in their parameter lists |
+| `check_*`, `instability_scan`, `regression_check` | Convergence, scaling, sensitivity and stability checks |
 
-`src/archive/` holds 22 earlier programs: the Konar Chapter 7 reproductions (`ch7_evolve_fig73`, `ch7_evolve_fig75`, `ch7_evolve_QQ`, `konar_ch7_*`), the offset sweeps (`offset_sweep*`),
-the J_φ predictors (`predict_jphi*`, `solve_g_from_jphi`, `xc_sweep_jphi`) and the `check_*` diagnostics. `Diffusion/1d/crust_conductivity/src/archive/` and `Diffusion/common/src/archive/` follow the same convention.
+`src/archive/` holds 24 earlier programs: the Konar Chapter 7 reproductions (`ch7_evolve_fig73`, `ch7_evolve_fig75`, `ch7_evolve_QQ`, `konar_ch7_*`), the offset sweeps (`offset_sweep*`),
+the J_φ predictors (`predict_jphi*`, `solve_g_from_jphi`, `xc_sweep_jphi`) and older `check_*` diagnostics. `Diffusion/1d/crust_conductivity/src/archive/` and `Diffusion/common/src/archive/` follow the same convention.
 
 ## 4. 2D programs
 See [`Diffusion/2d/expelled_flux/README.md`](Diffusion/2d/expelled_flux/README.md) for the program flow, the solver modules and the variants.
 
 ## 5. Things to check
-- **Stale Makefile targets.** `Diffusion/1d/expelled_flux/Makefile` lists 31 targets whose Fortran source is not in the repo (for example `ch7_repeated_injection*`, `ch7_pasta_anchored_*`, `ch7_flux_conserving_injection*`, and many `check_*`).
-  Their plotting scripts are in `plots/` (for example `plot_pasta_anchored*.py`, `plot_repeated_injection*.py`). The 11 targets that match the programs above build as listed.
-  `Diffusion/1d/crust_conductivity/Makefile` also lists `check_conductivity`, whose source `src/check_conductivity.f90` is missing, so plain `make` fails there. Use `make plot_gprofile`.
-- **Unused routines.** `g_profile_expelled_datta` and `sigma_perpendicular` are not called by any program. `be_step` and `compute_S_isothermal` are called only from archived programs.
+- **Never compiled here.** The repo was assembled without a Fortran compiler. A script checked that every program's `use` statements resolve to a module in the repo and that its Makefile target links all of those modules (four older targets did not, and were regenerated). Please run `make` and report errors.
+- **Two versions of `ch7_full_injection_10yr`.** The repo holds the copy from your live working folder: x0 = 0.926484, Ts-step tolerance 0.30, adaptive output to 1e9 yr. The older uploaded copy had x0 = 0.925, tolerance 0.05 and output from 1e5 to 1e9 yr. `ch7_full_injection_100yr` still uses x0 = 0.925, so the 10-yr and 100-yr runs now differ in x0 as well as period. If that isn't intended, tell me which one you want.
+- **Unused code.** `g_profile_expelled_datta` and `sigma_perpendicular` are not called by any program. `be_step` and `compute_S_isothermal` are called only from archived programs. `potekhin_conductivity` and `get_Z_A_at_rholog` (in `conductivity`) are used by nothing, and `potekhin_conductivity` needs Potekhin's `CONDEGIN` routine, which is not in the repo, so it cannot be built.
 - **Stale comment.** In `crust_model.f90` the comment above `rho_crust_core` says the value was revised to 3.0e14 g/cm³, but the code sets 1.290e14, which matches the crust–core density quoted in the thesis (1.29 × 10¹⁴ g/cm³).

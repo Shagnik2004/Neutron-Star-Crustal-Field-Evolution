@@ -26,7 +26,7 @@ program ExpelledGProfileSnapshots
     real(dp) :: snap_times(n_snap)
     integer :: i, isnap, unit_out, unit_meta
 
-    call init_crust_model("../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
                            10.0_dp**4.5_dp, 1.4_dp)
     call init_cooling_curve("../crust_conductivity/FP_SF_B0.sparse")
 

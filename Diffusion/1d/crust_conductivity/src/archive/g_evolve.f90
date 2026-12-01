@@ -23,7 +23,7 @@ program GEvolve
     real(dp) :: Ts_now, Tb_now
     integer :: i, j, n_out, unit_out
 
-    call init_crust_model("../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
                            10.0_dp**4.5_dp, 1.4_dp)
     call init_cooling_curve("FP_SF_B0.sparse")
 

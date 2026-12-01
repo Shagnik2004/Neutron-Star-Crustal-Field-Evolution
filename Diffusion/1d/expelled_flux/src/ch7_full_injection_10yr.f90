@@ -33,7 +33,7 @@ program Ch7FluxConservingInjection
 
     x_c = 0.90_dp
     x_s = 1.0_dp
-    x0 = 0.925_dp
+    x0 = 0.926484_dp
     sigma_right = 0.006_dp/2.3548_dp
     dx = (x_s - x_c) / real(N-1, dp)
     do i = 1, N
@@ -107,10 +107,11 @@ program Ch7FluxConservingInjection
         ! timescale), adaptive stepping for efficiency (no reason to
         ! keep fine fixed dt once injections have stopped).
         block
-            real(dp) :: t_target3, max_frac_step3
+            real(dp) :: t_target3, max_frac_step3, log_t_start3
             integer :: n_out3
+            log_t_start3 = log10(t_yr)   ! wherever the sim actually is now, not a hardcoded 5.0
             do n_out3 = 1, 200
-                t_target3 = 10.0_dp**(5.0_dp + 4.0_dp*real(n_out3,dp)/200.0_dp)
+                t_target3 = 10.0_dp**(log_t_start3 + (9.0_dp-log_t_start3)*real(n_out3,dp)/200.0_dp)
                 if (t_target3 <= t_yr) cycle
                 do while (t_yr < t_target3)
                     block
@@ -123,7 +124,7 @@ program Ch7FluxConservingInjection
                         Ts_step_start3 = Ts_at_age(max(t_sub_start3,1.0e-3_dp))
                         do shrink_iter3 = 1, 40
                             Ts_step_end3 = Ts_at_age(t_sub_end3)
-                            if (abs(Ts_step_end3-Ts_step_start3) <= 0.05_dp*Ts_step_start3) exit
+                            if (abs(Ts_step_end3-Ts_step_start3) <= 0.30_dp*Ts_step_start3) exit
                             t_sub_end3 = t_sub_start3 + 0.5_dp*(t_sub_end3-t_sub_start3)
                         end do
                         dt_sub_yr3 = t_sub_end3 - t_sub_start3

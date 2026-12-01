@@ -6,7 +6,7 @@ program CheckX0Sigma
     real(dp) :: x0, r0, rho0, sigma0, T_test
     real(dp), parameter :: xw = 0.01_dp
 
-    call init_crust_model("../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
                            10.0_dp**4.5_dp, 1.4_dp)
 
     T_test = 3.0e6_dp   ! representative isothermal crust temp

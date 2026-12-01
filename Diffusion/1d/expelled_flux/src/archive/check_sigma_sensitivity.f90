@@ -6,7 +6,7 @@ program CheckSigmaSensitivity
     real(dp) :: densities(4), sigma_here
     integer :: i
 
-    call init_crust_model("../../TOV_Solver/output/density_profile_1p4Msun.dat", &
+    call init_crust_model("../../../TOV_Solver/output/density_profile_1p4Msun.dat", &
                            10.0_dp**4.5_dp, 1.4_dp)
 
     densities = (/ 2.73e11_dp, 7.43e13_dp, 1.0e14_dp, 2.0e14_dp /)
